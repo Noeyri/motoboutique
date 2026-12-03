@@ -1,7 +1,13 @@
 
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 import { toast } from 'sonner'
+
 import { useEstadoPersistente } from '../hooks/useEstadoPersistente'
 import { rutasPermitidas } from '../app/routes'
 import { useAuth } from '../auth/AuthContext'
@@ -15,17 +21,21 @@ export interface AppShellContext {
 
 export function AppShell() {
   const { usuario, logout, tienePermiso } = useAuth()
+
   const navigate = useNavigate()
   const location = useLocation()
 
   const [sidebar, setSidebar] = useState(false)
 
-  const [preferencias, setPreferencias, preferenciasCargadas] =
-    useEstadoPersistente('preferencias', {
-      tema: 'light',
-      tamanioPagina: 20,
-      filtros: {} as Record<string, string>,
-    })
+  const [
+    preferencias,
+    setPreferencias,
+    preferenciasCargadas,
+  ] = useEstadoPersistente('preferencias', {
+    tema: 'light',
+    tamanioPagina: 20,
+    filtros: {} as Record<string, string>,
+  })
 
   const permitidas = useMemo(
     () => rutasPermitidas(tienePermiso),
@@ -38,7 +48,9 @@ export function AppShell() {
   )
 
   const actual =
-    permitidas.find((item) => location.pathname === item.path) ?? nav[0]
+    permitidas.find(
+      (item) => location.pathname === item.path
+    ) ?? nav[0]
 
   const rolTexto = usuario?.roles.join(', ') ?? 'Usuario'
 
@@ -63,6 +75,7 @@ export function AppShell() {
     Valorización: 'chart',
     Kardex: 'file',
     Reportes: 'chart',
+    Estadísticas: 'chart',
     Stock: 'box',
     Compatibilidades: 'bike',
     Catálogo: 'file',
@@ -74,9 +87,10 @@ export function AppShell() {
   useEffect(() => {
     if (!preferenciasCargadas) return
 
-    const actual = preferencias.filtros?.[location.pathname]
+    const actualFiltro =
+      preferencias.filtros?.[location.pathname]
 
-    if (actual !== location.search) {
+    if (actualFiltro !== location.search) {
       setPreferencias((previas) => ({
         ...previas,
         filtros: {
@@ -115,11 +129,18 @@ export function AppShell() {
   const alternarTema = () =>
     setPreferencias((actuales) => ({
       ...actuales,
-      tema: actuales.tema === 'dark' ? 'light' : 'dark',
+      tema:
+        actuales.tema === 'dark'
+          ? 'light'
+          : 'dark',
     }))
 
   return (
-    <div className={`app ${preferencias.tema === 'dark' ? 'dark' : ''}`}>
+    <div
+      className={`app ${
+        preferencias.tema === 'dark' ? 'dark' : ''
+      }`}
+    >
       <aside className={sidebar ? 'sidebar open' : 'sidebar'}>
         <div className="brand">
           <Logo />
@@ -135,17 +156,28 @@ export function AppShell() {
             <div className="nav-entry" key={item.path}>
               {item.grupo &&
                 item.grupo !== nav[index - 1]?.grupo && (
-                  <span className="nav-group">{item.grupo}</span>
+                  <span className="nav-group">
+                    {item.grupo}
+                  </span>
                 )}
 
               <Link
                 className={
-                  location.pathname === item.path ? 'active' : ''
+                  location.pathname === item.path
+                    ? 'active'
+                    : ''
                 }
-                to={`${item.path}${preferencias.filtros?.[item.path] ?? ''}`}
+                to={`${
+                  item.path
+                }${
+                  preferencias.filtros?.[item.path] ?? ''
+                }`}
                 onClick={() => setSidebar(false)}
               >
-                <Icon name={iconos[item.label] ?? 'grid'} />
+                <Icon
+                  name={iconos[item.label] ?? 'grid'}
+                />
+
                 <span>{item.label}</span>
               </Link>
             </div>
@@ -154,7 +186,9 @@ export function AppShell() {
 
         <div className="sidebar-user">
           <span className="avatar">
-            {(usuario?.nombre ?? 'U').slice(0, 2).toUpperCase()}
+            {(usuario?.nombre ?? 'U')
+              .slice(0, 2)
+              .toUpperCase()}
           </span>
 
           <p>
@@ -193,6 +227,7 @@ export function AppShell() {
             <span>
               MOTO BOUTIQUE / {rolTexto.toUpperCase()}
             </span>
+
             <h1>{actual?.label ?? 'Panel'}</h1>
           </div>
 
@@ -204,7 +239,13 @@ export function AppShell() {
                 onClick={alternarTema}
                 aria-label="Cambiar tema"
               >
-                <i className={preferencias.tema === 'dark' ? 'on' : ''} />
+                <i
+                  className={
+                    preferencias.tema === 'dark'
+                      ? 'on'
+                      : ''
+                  }
+                />
               </button>
 
               <Icon name="moon" size={16} />
@@ -216,6 +257,7 @@ export function AppShell() {
           <Outlet
             context={{
               pageSize: preferencias.tamanioPagina,
+
               setPageSize: (size: number) =>
                 setPreferencias((previas) => ({
                   ...previas,
